@@ -1,0 +1,49 @@
+{
+  "name": "skill-orchestrator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first manager for AI skills, rules, and MCP servers",
+  "author": "Ali Amhaz",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "electron:dev": "electron .",
+    "stage:standalone": "node scripts/stage-standalone.mjs",
+    "dist": "npm run build && npm run stage:standalone && electron-builder --publish never",
+    "dist:mac": "npm run build && npm run stage:standalone && electron-builder --mac --publish never",
+    "dist:mac:arm64": "npm run build && npm run stage:standalone && electron-builder --mac --arm64 --publish never",
+    "dist:mac:x64": "npm run build && npm run stage:standalone && electron-builder --mac --x64 --publish never",
+    "dist:win": "npm run build && npm run stage:standalone && electron-builder --win --x64 --publish never",
+    "dist:linux": "npm run build && npm run stage:standalone && electron-builder --linux --x64 --publish never",
+    "check": "for f in lib/*.check.ts; do npx tsx \"$f\"; done"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "lucide-react": "^1.7.0",
+    "next": "16.2.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-force-graph-2d": "^1.29.0",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.2",
+    "tailwindcss": "^4",
+    "tsx": "^4.21.0",
+    "typescript": "^5"
+  }
+}

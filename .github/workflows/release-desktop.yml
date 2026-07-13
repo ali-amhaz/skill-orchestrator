@@ -1,0 +1,50 @@
+name: Release desktop apps
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Apple Silicon — build on arm64 so Next/sharp native deps match
+          - os: macos-14
+            eb_args: "--mac --arm64"
+            artifact: "release/*arm64*"
+          # Intel Mac — build on x64 runner so native deps match
+          - os: macos-13
+            eb_args: "--mac --x64"
+            artifact: "release/*x64*"
+          - os: windows-latest
+            eb_args: "--win --x64"
+            artifact: "release/*.exe"
+          - os: ubuntu-latest
+            eb_args: "--linux --x64"
+            artifact: "release/*.AppImage"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci
+      - name: Build Next + stage + package
+        run: |
+          npm run build
+          npm run stage:standalone
+          npx electron-builder --publish never ${{ matrix.eb_args }}
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: ${{ matrix.artifact }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
